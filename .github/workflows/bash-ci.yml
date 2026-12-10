@@ -1,0 +1,30 @@
+name: Bash Script CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.sh'
+
+jobs:
+  ci-bash:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Run Bash Syntax and ShellCheck Linter
+        run: |
+          find . -name '*.sh' -type f | while IFS= read -r file
+          do
+            echo "Checking $file"
+            bash -n "$file" || exit 1
+            shellcheck "$file" || exit 1
+          done
